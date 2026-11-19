@@ -191,20 +191,29 @@ main {
     color: #00ff00;
 }
 
+/* X PARA CERRAR */
+
 .search-close {
-    width: 45px;
-    height: 45px;
-    border: 2px solid transparent;
-    border-radius: 6px;
-    background: #181818;
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    border: 3px solid #555;
+    border-radius: 8px;
+    background: #252525;
     color: white;
-    font-size: 30px;
+    font-size: 36px;
+    font-weight: bold;
     cursor: pointer;
     outline: none;
+    flex-shrink: 0;
+    transition: .15s ease;
 }
 
 .search-close:focus {
     border-color: white;
+    background: #e50914;
+    transform: scale(1.12);
+    box-shadow: 0 0 15px rgba(229,9,20,.5);
 }
 
 /* CONTENEDOR PRINCIPAL */
@@ -339,14 +348,6 @@ main {
     transform: scale(1.04);
     box-shadow: 0 0 15px rgba(255,255,255,.2);
     z-index: 5;
-}
-
-.result-name {
-    display: block;
-    color: white;
-    font-size: 14px;
-    margin-top: 7px;
-    text-align: center;
 }
 
 .no-search-results {
@@ -533,30 +534,12 @@ main {
         font-size: 42px;
     }
 
-    /* MENÚ DE CATEGORÍAS DESPLAZABLE */
-
-    .header-content {
-        min-width: 0;
-        overflow: hidden;
-    }
-
     nav {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-        scroll-behavior: auto;
         gap: 35px;
-    }
-
-    nav::-webkit-scrollbar {
-        display: none;
     }
 
     nav a {
         font-size: 23px;
-        flex-shrink: 0;
     }
 
     .search-toggle {
@@ -637,6 +620,7 @@ main {
         grid-template-columns: 480px minmax(0, 1fr);
     }
 }
+
 </style>
 </head>
 
@@ -678,13 +662,14 @@ main {
 
         <nav id="menuCategorias">
 
-            <a href="#" data-filtro="todas" tabindex="0" class="activo">Todas</a>
-            <a href="#" data-filtro="series" tabindex="0">series</a>
-            <a href="#" data-filtro="accion" tabindex="0">accion</a>
-            <a href="#" data-filtro="terror" tabindex="0">terror</a>
-            <a href="#" data-filtro="infantiles" tabindex="0">infantiles</a>
-            <a href="#" data-filtro="romance" tabindex="0">romance</a>
-            <a href="#" data-filtro="animes" tabindex="0">animes</a>
+            <a href="#" data-filtro="todas" tabindex="0" class="activo">Home</a>
+            <a href="#" data-filtro="series" tabindex="0">Series</a>
+            <a href="#" data-filtro="accion" tabindex="0">Accion</a>
+            <a href="#" data-filtro="terror" tabindex="0">Terror</a>
+            <a href="#" data-filtro="infantiles" tabindex="0">Infantiles</a>
+            <a href="#" data-filtro="romance" tabindex="0">Romance</a>
+            <a href="#" data-filtro="animes" tabindex="0">Animes</a>
+            <a href="#" data-filtro="comedia" tabindex="0">Comedia</a>
 
         </nav>
 
@@ -716,7 +701,7 @@ main {
 
 <div id="basePeliculas" hidden>
 
-    <a href="go:A542" data-categoria="accion" data-nombre="el abismo secreto"><img src="https://image.tmdb.org/t/p/w185/3s0jkMh0YUhIeIeioH3kt2X4st4.jpg"></a>
+ <a href="go:A542" data-categoria="accion" data-nombre="el abismo secreto"><img src="https://image.tmdb.org/t/p/w185/3s0jkMh0YUhIeIeioH3kt2X4st4.jpg"></a>
  <a href="go:A541" data-categoria="accion" data-nombre="tron ares 2"><img src="https://image.tmdb.org/t/p/w185/vV8BRsa5h88RsmP6fpqKDzGElt7.jpg"></a>
  <a href="go:A540" data-categoria="terror" data-nombre="telefono negro 2"><img src="https://image.tmdb.org/t/p/w185/gNIQ1DScjwKjmXhMIRyfZp6JdtB.jpg"></a>
  <a href="go:A538" data-categoria="terror" data-nombre="el conjuro 4"><img src="https://image.tmdb.org/t/p/w185/n9CXtIFdpxIqqsmEdD7CO7gb4X3.jpg"></a>
@@ -1259,22 +1244,6 @@ main {
 <a href="go:A533" data-categoria="animes" data-nombre="arifureta"><img src="https://image.tmdb.org/t/p/w185/kB9tdE00Z5zWIJQux1jiYvRyPIC.jpg"></a>
 
 
-    <!-- AGREGA AQUÍ TUS DEMÁS PELÍCULAS -->
-
-    <!--
-    <a href="go:A524"
-       data-categoria="animes"
-       data-nombre="sakamoto days">
-        <img src="URL_DEL_POSTER">
-    </a>
-
-    <a href="go:A82"
-       data-categoria="series"
-       data-nombre="peaky blinders">
-        <img src="URL_DEL_POSTER">
-    </a>
-    -->
-
 </div>
 
 <!-- =========================
@@ -1737,13 +1706,9 @@ function actualizarResultados() {
 
         poster.appendChild(nuevaImagen);
 
-        const titulo = document.createElement("span");
-
-        titulo.className = "result-name";
-        titulo.textContent = nombre;
+        /* MOSTRAR SOLAMENTE EL POSTER, SIN EL NOMBRE */
 
         contenedor.appendChild(poster);
-        contenedor.appendChild(titulo);
 
         searchResults.appendChild(contenedor);
 
@@ -1917,6 +1882,128 @@ function navegarPorFlechas(tecla) {
 
     const actual = document.activeElement;
 
+    /*
+       DESDE LOS POSTERES DE RESULTADOS:
+
+       - Si existe un poster arriba, subir a ese poster.
+       - Si no existe ningún poster arriba, ir a la X.
+    */
+
+    if (
+        buscando &&
+        tecla === "ArrowUp" &&
+        actual.classList.contains("result-poster")
+    ) {
+
+        const rectActual = actual.getBoundingClientRect();
+
+        const postersArriba = Array.from(
+            document.querySelectorAll(
+                "#searchResults .result-poster"
+            )
+        )
+        .filter(poster => {
+
+            if (poster === actual) return false;
+
+            const rect = poster.getBoundingClientRect();
+
+            return (
+                poster.offsetWidth > 0 &&
+                poster.offsetHeight > 0 &&
+                rect.bottom <= rectActual.top + 8
+            );
+
+        });
+
+        if (postersArriba.length === 0) {
+
+            searchClose.focus({
+                preventScroll: true
+            });
+
+            return;
+
+        }
+
+        /*
+           Buscar el poster más cercano que esté
+           por encima del poster seleccionado.
+        */
+
+        let mejorPosterArriba = null;
+        let menorDistanciaArriba = Infinity;
+
+        postersArriba.forEach(poster => {
+
+            const rect = poster.getBoundingClientRect();
+            const dx = Math.abs(
+                (rect.left + rect.width / 2) -
+                (rectActual.left + rectActual.width / 2)
+            );
+
+            const dy = Math.abs(
+                (rect.top + rect.height / 2) -
+                (rectActual.top + rectActual.height / 2)
+            );
+
+            const distancia = dy + dx * 2.5;
+
+            if (distancia < menorDistanciaArriba) {
+
+                menorDistanciaArriba = distancia;
+                mejorPosterArriba = poster;
+
+            }
+
+        });
+
+        if (mejorPosterArriba) {
+
+            mejorPosterArriba.focus({
+                preventScroll: true
+            });
+
+            return;
+
+        }
+
+    }
+
+    /* REGRESAR A LA PRIMERA FILA DE POSTERES DESDE LA X */
+
+    if (
+        buscando &&
+        tecla === "ArrowDown" &&
+        actual === searchClose
+    ) {
+
+        const primerPoster = document.querySelector(
+            "#searchResults .result-poster"
+        );
+
+        if (primerPoster) {
+
+            primerPoster.focus({
+                preventScroll: true
+            });
+
+        } else {
+
+            const primeraTecla = document.querySelector(
+                '#virtualKeyboard button[data-key="A"]'
+            );
+
+            primeraTecla?.focus({
+                preventScroll: true
+            });
+
+        }
+
+        return;
+
+    }
+
     const origen = elementosNavegacion.find(
         item => item.elemento === actual
     );
@@ -1995,6 +2082,15 @@ function navegarPorFlechas(tecla) {
             preventScroll: true
         });
 
+        if (mejorElemento.id === "searchClose") {
+
+            mejorElemento.scrollIntoView({
+                block: "nearest",
+                inline: "nearest"
+            });
+
+        }
+
     }
 
 }
@@ -2015,29 +2111,7 @@ document.addEventListener("focusin", function(e) {
         !elemento.closest("nav")
     ) return;
 
-    /* DESPLAZAMIENTO AUTOMÁTICO
-       DEL MENÚ DE CATEGORÍAS */
-
     if (elemento.closest("nav")) {
-
-        const menu = elemento.closest("nav");
-
-        const elementoRect = elemento.getBoundingClientRect();
-        const menuRect = menu.getBoundingClientRect();
-
-        if (elementoRect.right > menuRect.right) {
-
-            menu.scrollLeft +=
-                elementoRect.right - menuRect.right + 25;
-
-        }
-
-        if (elementoRect.left < menuRect.left) {
-
-            menu.scrollLeft -=
-                menuRect.left - elementoRect.left + 25;
-
-        }
 
         window.scrollTo({
             top: 0,
@@ -2047,8 +2121,6 @@ document.addEventListener("focusin", function(e) {
         return;
 
     }
-
-    /* SCROLL DEL CATÁLOGO */
 
     const rect = elemento.getBoundingClientRect();
 
